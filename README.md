@@ -1,7 +1,5 @@
 # Speed to Lead: instant AI lead reply (n8n)
 
-**Workflow 1 of 5** in a series where I build the five automations businesses actually pay for.
-
 ## The problem
 
 A lead who gets a reply within 5 minutes is far more likely to convert than one who waits 30 minutes, yet many businesses take hours or days to answer. By then the prospect has already booked with a competitor. More ad spend doesn't fix this; responding faster does.
@@ -69,7 +67,7 @@ Tested live on n8n Cloud on 19 Dec 2026, through the production form URL:
 | Tunde (check-up, Ikeja) | Warm | about 3 s | Yes |
 | Grace (implants, outside Lagos) | Cold | about 5 s | None, by design |
 
-- **Every lead got a personal reply in under 10 seconds.** The industry average quoted in the video is 47 hours.
+- **Every lead got a personal reply in under 10 seconds.** A Harvard Business Review audit of 2,241 US companies found the average response to a web lead took 42 hours.
 - Earlier runs, where the AI applied the scoring rules, scored the Warm lead as Cold twice. Moving the rules into code fixed it (see above).
 
 ## Screenshots
@@ -97,4 +95,4 @@ Tested live on n8n Cloud on 19 Dec 2026, through the production form URL:
 ## Ideas for a next version
 
 - An SMS or WhatsApp reply alongside the email, for markets where people reply faster on their phones
-- Pass Warm leads into a follow-up sequence (workflow 3 in this series)
+- Pass Warm leads into an automatic follow-up email sequence
