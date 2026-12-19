@@ -1,0 +1,690 @@
+{
+  "name": "Speed to Lead - Bright Smile Dental (demo)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Speed to Lead (demo)\nA lead fills the form -> AI scores them Hot / Warm / Cold -> they get a personal email in seconds -> the team gets an alert with context -> every lead is logged.\n\n**To use this template:**\n1. Google Sheets node: paste your sheet URL (headers in sheet-headers.csv)\n2. Gmail nodes: connect your Gmail\n3. Team alert nodes: replace `YOUR_TEAM_EMAIL`\n4. Hot + Warm reply nodes: swap in your booking link\n5. OpenAI Chat Model: connect OpenAI",
+        "height": 300,
+        "width": 420
+      },
+      "id": "b3a15b60-3265-4a34-924f-62f7d9d7696a",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -672,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Book a visit - Bright Smile Dental",
+        "formDescription": "Tell us what you need and we'll get back to you right away.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone"
+            },
+            {
+              "fieldLabel": "Service needed",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Check-up and cleaning"
+                  },
+                  {
+                    "option": "Teeth whitening"
+                  },
+                  {
+                    "option": "Braces or aligners"
+                  },
+                  {
+                    "option": "Dental implants"
+                  },
+                  {
+                    "option": "Pain or emergency"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Budget",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Under N50k"
+                  },
+                  {
+                    "option": "N50k - N200k"
+                  },
+                  {
+                    "option": "N200k - N500k"
+                  },
+                  {
+                    "option": "Above N500k"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Location",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Lekki / Ajah"
+                  },
+                  {
+                    "option": "Victoria Island / Ikoyi"
+                  },
+                  {
+                    "option": "Ikeja"
+                  },
+                  {
+                    "option": "Yaba / Surulere"
+                  },
+                  {
+                    "option": "Outside Lagos"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "348f6aa6-e707-4171-9d9f-fc4e1a853601",
+      "name": "Lead form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -672,
+        80
+      ],
+      "webhookId": "93bb3daf-6027-4657-b2fe-55bd8a7b541e"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "received_at",
+              "value": "={{ $json.submittedAt ?? $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "name",
+              "value": "={{ $json['Full name'].trim().toTitleCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "first_name",
+              "value": "={{ $json['Full name'].trim().split(' ')[0].toTitleCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "email",
+              "value": "={{ $json.Email.trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "phone",
+              "value": "={{ $json.Phone || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "service",
+              "value": "={{ $json['Service needed'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a7",
+              "name": "budget",
+              "value": "={{ $json.Budget }}",
+              "type": "string"
+            },
+            {
+              "id": "a8",
+              "name": "location",
+              "value": "={{ $json.Location }}",
+              "type": "string"
+            },
+            {
+              "id": "a9",
+              "name": "message",
+              "value": "={{ $json.Message || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f14fee0f-45db-4b07-a495-1ebcff921f72",
+      "name": "Clean lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -448,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You qualify new patient enquiries for Bright Smile Dental, a private clinic in Lekki, Lagos.\n\nRules:\n- Hot: pain or emergency in Lagos, OR braces/aligners/implants with a budget of N200k or more, in Lagos.\n- Warm: in Lagos with a reasonable budget for the service, but not urgent.\n- Cold: outside Lagos, OR the budget is clearly too low for the service (for example implants under N50k), OR the message looks like spam or a sales pitch.\n\nLead:\nName: {{ $json.name }}\nService: {{ $json.service }}\nBudget: {{ $json.budget }}\nLocation: {{ $json.location }}\nMessage: {{ $json.message }}\n\nReturn only JSON with exactly these keys:\n{\"score\": \"Hot\" or \"Warm\" or \"Cold\", \"reason\": \"one short sentence\", \"reply_opening\": \"two warm sentences to the lead, using their first name, confirming what they asked for. No prices, no medical advice, no promises.\"}"
+      },
+      "id": "6e32b9fa-5549-4fd2-aed6-72f87d4fe4a0",
+      "name": "Qualify lead (AI)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        -224,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {
+          "responseFormat": "json_object",
+          "temperature": 0.2
+        }
+      },
+      "id": "f3d8f962-2416-49ba-b15c-0d33bd79fd35",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -224,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Merge the AI verdict back onto the lead. If the AI answer can't be read, default to Warm so no lead is ever dropped.\nconst lead = $('Clean lead').item.json;\nlet ai = {};\ntry {\n  const raw = String($json.text || '').replace(/```json|```/g, '').trim();\n  ai = JSON.parse(raw);\n} catch (e) {\n  ai = {};\n}\nconst score = ['Hot', 'Warm', 'Cold'].includes(ai.score) ? ai.score : 'Warm';\nreturn {\n  json: {\n    ...lead,\n    score,\n    reason: ai.reason || 'AI answer could not be read; defaulted to Warm.',\n    reply_opening: ai.reply_opening || `Hi ${lead.first_name}, thanks for reaching out to Bright Smile Dental about ${lead.service.toLowerCase()}.`,\n  },\n};"
+      },
+      "id": "015ebc48-3a17-4924-9b7a-d481ae049ff8",
+      "name": "Parse AI result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_SHEET_URL"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultName": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reply_opening",
+              "displayName": "reply_opening",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "560cff57-1014-4658-b9ea-6ea70208968b",
+      "name": "Log lead to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        336,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r1",
+                    "leftValue": "={{ $json.score }}",
+                    "rightValue": "Hot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r2",
+                    "leftValue": "={{ $json.score }}",
+                    "rightValue": "Warm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Warm"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r3",
+                    "leftValue": "={{ $json.score }}",
+                    "rightValue": "Cold",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cold"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "24ca9b25-1ff6-4036-aa03-9315a8b36d7e",
+      "name": "Route by score",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        336,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Parse AI result').item.json.email }}",
+        "subject": "=We got your request, {{ $('Parse AI result').item.json.first_name }}",
+        "emailType": "text",
+        "message": "=Hi {{ $('Parse AI result').item.json.first_name }},\n\n{{ $('Parse AI result').item.json.reply_opening }}\n\nBecause of what you described, we'd like to see you soon. Pick a time that suits you here:\nYOUR_BOOKING_LINK\n\nOr just reply to this email and we'll call you within the hour.\n\nBright Smile Dental",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6e31ba0d-275b-491a-bc71-40b1a40cf2ea",
+      "name": "Reply to Hot lead",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        608,
+        -48
+      ],
+      "webhookId": "09d021be-513e-4793-a78e-d0c385e0d21a"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_TEAM_EMAIL",
+        "subject": "=HOT lead - call within 15 min: {{ $('Parse AI result').item.json.name }} ({{ $('Parse AI result').item.json.service }})",
+        "emailType": "text",
+        "message": "=A hot lead just came in and has already had an instant reply with the booking link.\n\nWhy hot: {{ $('Parse AI result').item.json.reason }}\n\nName: {{ $('Parse AI result').item.json.name }}\nPhone: {{ $('Parse AI result').item.json.phone }}\nEmail: {{ $('Parse AI result').item.json.email }}\nService: {{ $('Parse AI result').item.json.service }}\nBudget: {{ $('Parse AI result').item.json.budget }}\nLocation: {{ $('Parse AI result').item.json.location }}\nMessage: {{ $('Parse AI result').item.json.message }}\nReceived: {{ $('Parse AI result').item.json.received_at }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b778a3c1-bd74-4b43-a2a5-a4495808cfda",
+      "name": "Alert team (Hot)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        848,
+        -48
+      ],
+      "webhookId": "02147627-59bf-4739-83bd-3424582a1f3c"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Parse AI result').item.json.email }}",
+        "subject": "=Thanks for contacting Bright Smile Dental, {{ $('Parse AI result').item.json.first_name }}",
+        "emailType": "text",
+        "message": "=Hi {{ $('Parse AI result').item.json.first_name }},\n\n{{ $('Parse AI result').item.json.reply_opening }}\n\nWhenever you're ready, you can book a visit here:\nYOUR_BOOKING_LINK\n\nIf you have any questions first, just reply to this email.\n\nBright Smile Dental",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ce43660f-ba11-4e42-ab8a-6a4e7f384524",
+      "name": "Reply to Warm lead",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        608,
+        128
+      ],
+      "webhookId": "9d6902ac-c98c-4aa8-b1c4-aac4b5f3c70f"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_TEAM_EMAIL",
+        "subject": "=New lead: {{ $('Parse AI result').item.json.name }} ({{ $('Parse AI result').item.json.service }})",
+        "emailType": "text",
+        "message": "=A warm lead came in and has had an instant reply with the booking link. Follow up today.\n\nWhy warm: {{ $('Parse AI result').item.json.reason }}\n\nName: {{ $('Parse AI result').item.json.name }}\nPhone: {{ $('Parse AI result').item.json.phone }}\nEmail: {{ $('Parse AI result').item.json.email }}\nService: {{ $('Parse AI result').item.json.service }}\nBudget: {{ $('Parse AI result').item.json.budget }}\nLocation: {{ $('Parse AI result').item.json.location }}\nMessage: {{ $('Parse AI result').item.json.message }}\nReceived: {{ $('Parse AI result').item.json.received_at }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "81c0f41c-92a4-4464-b4f6-8b6ee9d56261",
+      "name": "Alert team (Warm)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        848,
+        128
+      ],
+      "webhookId": "32365bff-14cc-4a03-a8a7-7d0031e39c84"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Parse AI result').item.json.email }}",
+        "subject": "=Thanks for reaching out, {{ $('Parse AI result').item.json.first_name }}",
+        "emailType": "text",
+        "message": "=Hi {{ $('Parse AI result').item.json.first_name }},\n\n{{ $('Parse AI result').item.json.reply_opening }}\n\nWe may not be the best fit for this right now, but we're happy to point you in the right direction. Just reply to this email with any questions.\n\nBright Smile Dental",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b52ce5b6-a968-4740-8f33-7603b041c83b",
+      "name": "Reply to Cold lead",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        608,
+        320
+      ],
+      "webhookId": "27f5cb84-1778-4ae8-a68a-da8ca439181d"
+    }
+  ],
+  "connections": {
+    "Lead form": {
+      "main": [
+        [
+          {
+            "node": "Clean lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean lead": {
+      "main": [
+        [
+          {
+            "node": "Qualify lead (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Qualify lead (AI)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualify lead (AI)": {
+      "main": [
+        [
+          {
+            "node": "Parse AI result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI result": {
+      "main": [
+        [
+          {
+            "node": "Log lead to sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route by score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by score": {
+      "main": [
+        [
+          {
+            "node": "Reply to Hot lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply to Warm lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply to Cold lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to Hot lead": {
+      "main": [
+        [
+          {
+            "node": "Alert team (Hot)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to Warm lead": {
+      "main": [
+        [
+          {
+            "node": "Alert team (Warm)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "active": false
+}
