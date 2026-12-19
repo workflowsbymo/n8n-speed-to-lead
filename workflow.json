@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Speed to Lead (demo)\nA lead fills the form -> AI scores them Hot / Warm / Cold -> they get a personal email in seconds -> the team gets an alert with context -> every lead is logged.\n\n**To use this template:**\n1. Google Sheets node: paste your sheet URL (headers in sheet-headers.csv)\n2. Gmail nodes: connect your Gmail\n3. Team alert nodes: replace `YOUR_TEAM_EMAIL`\n4. Hot + Warm reply nodes: swap in your booking link\n5. OpenAI Chat Model: connect OpenAI",
+        "content": "## Speed to Lead (demo)\nA lead fills the form -> AI checks for spam and writes a personal opening -> fixed rules score them Hot / Warm / Cold -> they get a personal email in seconds -> the team gets an alert with context -> every lead is logged.\n\n**To use this template:**\n1. Google Sheets node: paste your sheet URL (headers in sheet-headers.csv)\n2. Gmail nodes: connect your Gmail\n3. Team alert nodes: replace `YOUR_TEAM_EMAIL`\n4. Hot + Warm reply nodes: swap in your booking link\n5. OpenAI Chat Model: connect OpenAI",
         "height": 300,
         "width": 420
       },
