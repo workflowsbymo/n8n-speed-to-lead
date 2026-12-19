@@ -10,9 +10,9 @@ A lead who gets a reply within 5 minutes is far more likely to convert than one 
 
 A lead fills in a form. Within seconds:
 
-1. **AI qualifies them** as Hot, Warm or Cold, based on service, budget and location, with a one-line reason.
+1. **The lead is scored** Hot, Warm or Cold by fixed rules on service, budget and location, with a one-line reason. AI checks the message for spam and writes a personal opening line.
 2. **The lead gets a personal email**, written for them, with a booking link (Hot and Warm leads).
-3. **The team gets an alert** with every detail and the AI's reason, so they can call while the lead is still interested. Hot leads are marked "call within 15 min".
+3. **The team gets an alert** with every detail and the reason for the score, so they can call while the lead is still interested. Hot leads are marked "call within 15 min".
 4. **Every lead is logged** to Google Sheets with its score.
 
 The demo business is a fictional dental clinic in Lagos, Bright Smile Dental.
@@ -20,8 +20,8 @@ The demo business is a fictional dental clinic in Lagos, Bright Smile Dental.
 ```mermaid
 flowchart LR
     A[Lead form] --> B[Clean lead]
-    B --> C[AI qualifies<br/>Hot / Warm / Cold]
-    C --> D[Parse result]
+    B --> C[AI: spam check +<br/>personal opening]
+    C --> D[Rules score<br/>Hot / Warm / Cold]
     D --> E[(Google Sheet log)]
     D --> F{Route by score}
     F -->|Hot| G[Reply + booking link] --> H[Team alert:<br/>call within 15 min]
@@ -33,11 +33,15 @@ flowchart LR
 
 Say a clinic gets 100 leads a month from ads and closes 12%. If instant replies lift that to 25%, that's **13 extra patients a month for the same ad spend**. That is the number to show a business owner.
 
+## Why the rules aren't in the AI prompt
+
+The first version asked the AI to apply the budget rules. Even with "check-up: any budget is fine" written into the prompt, it scored a routine check-up as Cold twice. Fully specified business rules now run as plain code, which gives the same answer every time. The AI only does the language work: spotting spam and writing the reply.
+
 ## Built with
 
 - n8n Cloud (Form Trigger, Edit Fields, Basic LLM Chain, Code, Switch, Google Sheets, Gmail)
 - OpenAI `gpt-4o-mini`, in JSON mode, with temperature 0.2
-- Safety net: if the AI's answer can't be read, the lead defaults to Warm, so no lead is ever dropped
+- Safety net: if the AI's answer can't be read, the rules still score the lead and a standard opening line is used, so no lead is ever dropped
 
 ## Set it up
 
@@ -57,9 +61,16 @@ Say a clinic gets 100 leads a month from ads and closes 12%. If instant replies 
 
 ## Results
 
-<!-- TODO: fill in from the live test run -->
-- Time from form submit to lead's inbox: _TBD_
-- All three test leads were routed correctly: _TBD_
+Tested live on n8n Cloud on 19 Dec 2026, through the production form URL:
+
+| Lead | Scored | Reply in the lead's inbox | Team alert |
+| --- | --- | --- | --- |
+| Ada (toothache, Lekki) | Hot | about 8 s | Yes, 1 s after the reply |
+| Tunde (check-up, Ikeja) | Warm | about 8 s | Yes |
+| Grace (implants, outside Lagos) | Cold | about 6 s | None, by design |
+
+- **Every lead got a personal reply in under 10 seconds.** The industry average quoted in the video is 47 hours.
+- Earlier runs, where the AI applied the scoring rules, scored the Warm lead as Cold twice. Moving the rules into code fixed it (see above).
 
 ## Ideas for a next version
 
