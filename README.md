@@ -72,6 +72,28 @@ Tested live on n8n Cloud on 19 Dec 2026, through the production form URL:
 - **Every lead got a personal reply in under 10 seconds.** The industry average quoted in the video is 47 hours.
 - Earlier runs, where the AI applied the scoring rules, scored the Warm lead as Cold twice. Moving the rules into code fixed it (see above).
 
+## Screenshots
+
+![Workflow canvas](screenshots/1-workflow-canvas.png)
+
+*The full workflow in n8n*
+
+![Google Sheet with logged leads](screenshots/5-sheet-all-rows.png)
+
+*Every lead logged with its score and reason*
+
+![Hot lead reply](screenshots/3-hot-reply-email.png)
+
+![Hot lead team alert](screenshots/4-hot-team-alert.png)
+
+*Hot lead: personal reply in about 8 seconds, then an urgent team alert*
+
+![Warm lead reply](screenshots/6-warm-reply-email.png)
+
+![Warm lead team alert](screenshots/7-warm-team-alert.png)
+
+*Warm lead: reply with booking link, team asked to follow up today*
+
 ## Ideas for a next version
 
 - An SMS or WhatsApp reply alongside the email, for markets where people reply faster on their phones
