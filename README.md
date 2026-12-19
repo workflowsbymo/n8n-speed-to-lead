@@ -66,8 +66,8 @@ Tested live on n8n Cloud on 19 Dec 2026, through the production form URL:
 | Lead | Scored | Reply in the lead's inbox | Team alert |
 | --- | --- | --- | --- |
 | Ada (toothache, Lekki) | Hot | about 8 s | Yes, 1 s after the reply |
-| Tunde (check-up, Ikeja) | Warm | about 8 s | Yes |
-| Grace (implants, outside Lagos) | Cold | about 6 s | None, by design |
+| Tunde (check-up, Ikeja) | Warm | about 3 s | Yes |
+| Grace (implants, outside Lagos) | Cold | about 5 s | None, by design |
 
 - **Every lead got a personal reply in under 10 seconds.** The industry average quoted in the video is 47 hours.
 - Earlier runs, where the AI applied the scoring rules, scored the Warm lead as Cold twice. Moving the rules into code fixed it (see above).
